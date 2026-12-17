@@ -48,6 +48,13 @@ body.panel #orbe{transform:translateY(-14%) scale(.94);opacity:0;pointer-events:
 #orbe #sync{position:absolute;top:calc(16px + var(--seguro-arriba));right:18px}
 #orbe #btnAjustes{position:absolute;top:calc(8px + var(--seguro-arriba));left:10px;opacity:.55}
 #textos{position:absolute;left:0;right:0;bottom:calc(92px + var(--seguro-abajo));padding:0 26px;text-align:center;pointer-events:none}
+#btnTeclado{position:absolute;right:14px;bottom:calc(20px + var(--seguro-abajo));opacity:.6;width:44px;height:44px}
+#entradaOrbe{position:absolute;left:14px;right:14px;bottom:calc(16px + var(--seguro-abajo));display:none;gap:8px;align-items:center;background:var(--tarjeta);border:1px solid var(--borde);border-radius:999px;padding:5px 5px 5px 16px;z-index:4}
+#entradaOrbe input{flex:1;background:none;border:0;outline:none;font-size:16px;padding:9px 0}
+#entradaOrbe button{width:40px;height:40px;border-radius:50%;background:var(--oro);color:#2a1a05;font-size:18px;font-weight:700}
+body.escribiendo #entradaOrbe{display:flex}
+body.escribiendo #asa,body.escribiendo #btnTeclado{display:none}
+body.escribiendo #textos{bottom:calc(84px + var(--seguro-abajo))}
 #asa{position:absolute;left:50%;bottom:calc(18px + var(--seguro-abajo));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muy-tenue);padding:10px 24px}
 #asa span{width:38px;height:4px;border-radius:9px;background:#2a3147}
 #app{transition:opacity .35s;opacity:0;pointer-events:none}
@@ -100,6 +107,16 @@ body[data-estado="hablando"] #nada{box-shadow:0 0 0 2px var(--punto),0 0 70px rg
 .balance-grande .lbl{font-size:12px;color:var(--tenue);letter-spacing:.08em;text-transform:uppercase}
 .balance-grande .cifra{font-size:38px;font-weight:650;margin:4px 0 12px;letter-spacing:-.02em}
 .balance-grande .dos{display:flex;gap:18px;font-size:14px}
+.nav-periodo{display:flex;align-items:center;justify-content:space-between;margin:-4px 0 12px}
+.nav-periodo span{font-size:15px;font-weight:600}
+.nav-periodo span::first-letter{text-transform:uppercase}
+.nav-periodo button{width:40px;height:36px;border-radius:10px;background:var(--tarjeta);border:1px solid var(--borde);font-size:20px;color:var(--oro)}
+.nav-periodo button:disabled{opacity:.25}
+.prestamos{font-size:13px;color:var(--tenue);margin-top:10px}
+.barra-cat.pres .relleno{background:var(--verde)}
+.barra-cat.pres.cerca .relleno{background:var(--oro)}
+.barra-cat.pres.pasado .relleno{background:var(--coral)}
+.barra-cat .top small{color:var(--muy-tenue);font-size:12px}
 .barra-cat{margin:10px 0}
 .barra-cat .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
 .barra-cat .riel{height:8px;border-radius:99px;background:#1a2033;overflow:hidden}
@@ -190,6 +207,13 @@ nav#tabs button.on svg{color:var(--oro)}
     <div id="burbuja"></div>
     <div id="estado"></div>
   </div>
+  <button id="btnTeclado" class="icono-btn" aria-label="Escribir en lugar de hablar">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10"/></svg>
+  </button>
+  <form id="entradaOrbe" autocomplete="off">
+    <input id="textoOrbe" placeholder="Escribe en privado… «gasté 80 en tacos»" enterkeyhint="send">
+    <button type="submit" aria-label="Enviar">↑</button>
+  </form>
   <button id="asa" aria-label="Abrir tus números"><span></span>tus números</button>
 </div>
 
@@ -216,14 +240,17 @@ nav#tabs button.on svg{color:var(--oro)}
   <!-- DINERO -->
   <section class="vista" id="v-dinero">
     <div class="chips-periodo" id="periodos">
-      <button data-p="dia">Hoy</button><button data-p="semana">Semana</button><button data-p="mes" class="on">Mes</button><button data-p="ano">Año</button>
+      <button data-p="dia">Día</button><button data-p="semana">Semana</button><button data-p="mes" class="on">Mes</button><button data-p="ano">Año</button>
     </div>
+    <div class="nav-periodo"><button id="perAtras" aria-label="Periodo anterior">‹</button><span id="perNombre">este mes</span><button id="perAdelante" aria-label="Periodo siguiente">›</button></div>
     <div class="balance-grande">
       <div class="lbl" id="lblBalance">Balance del mes</div>
       <div class="cifra num" id="cifraBalance">$0</div>
       <div class="dos"><div>Ingresos <b class="num" style="color:var(--verde)" id="rIng">$0</b></div><div>Gastos <b class="num" style="color:var(--coral)" id="rGas">$0</b></div></div>
+      <div class="prestamos" id="rPrest"></div>
     </div>
     <div class="seccion"><h2><span class="nombre-orbe">Orb</span> opina</h2><div class="consejo" id="consejo"></div></div>
+    <div class="seccion" id="secPres"><h2><span id="tituloPres">Presupuesto</span> <button id="btnPresSug">Usar sugerido</button></h2><div id="presupuesto"></div></div>
     <div class="seccion"><h2>¿En qué se fue?</h2><div id="porCategoria"></div></div>
     <div class="seccion"><h2>¿Por qué gastaste?</h2><div id="porEmocion"></div></div>
     <div class="seccion"><h2>Movimientos</h2><div class="lista" id="movimientos"></div></div>
@@ -366,11 +393,20 @@ function palabrasANumeros(t) {
 function limpiar(t) {
   var s = sinAcentos(t).toLowerCase().replace(/(\d)[,.](\d{3})\b/g, "$1$2").replace(/[¿?¡!,;]/g, " ").replace(/\$\s*/g, " ");
   s = s.replace(/\b(por favor|porfa|oye|eh|este|bueno|mmm|ok|okay)\b/g, " ").replace(/\s+/g, " ").trim();
-  return palabrasANumeros(s);
+  s = palabrasANumeros(s);
+  // "8070 con 50 centavos" / "8070 pesos y 50 centavos" → 8070.50
+  s = s.replace(/(\d+)\s*(?:pesos\s*)?(?:con|y)\s*(\d{1,2})\s*centavos?/g, function (m, a, c) { return a + "." + (c.length === 1 ? "0" + c : c) + " pesos"; });
+  return s;
 }
 function sacarMonto(s) {
-  var m = s.match(/(\d+(?:\.\d{1,2})?)\s*(?:pesos|peso|varos|baros|mxn|bolas|lucas)?/);
-  if (!m) return null;
+  /* El monto es el número que trae "pesos"; si no, el más grande
+     ("compré 2 tacos en 80" → 80, no 2). Fechas y horas no cuentan. */
+  var limpio = s.replace(/\b(?:a las|el|del|hace)\s+\d+\b/g, function (x) { return x.replace(/\d/g, "#"); }).replace(/\b\d+ de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/g, function (x) { return x.replace(/\d/g, "#"); });
+  var todos = [], re = /(\d+(?:\.\d{1,2})?)\s*(pesos|peso|varos|baros|mxn|bolas|lucas)?/g, x;
+  while ((x = re.exec(limpio))) todos.push({ n: Number(x[1]), conPesos: !!x[2], index: x.index, txt: x[0] });
+  if (!todos.length) return null;
+  var elegido = todos.filter(function (t) { return t.conPesos; })[0] || todos.slice().sort(function (a, b) { return b.n - a.n; })[0];
+  var m = [elegido.txt, String(elegido.n)]; m.index = elegido.index;
   var n = Number(m[1]);
   if (/\b\d+\s*(?:lucas|k)\b/.test(s)) n *= 1000;
   return { monto: n, resto: (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim() };
@@ -378,18 +414,20 @@ function sacarMonto(s) {
 
 /* Categorías por palabras clave */
 var CATEGORIAS = [
-  ["Comida", "🌮", /taco|pizza|comida|comer|desayun|almuerz|cena|torta|tamal|hamburg|sushi|restaur|fonda|antojit|pollo|carne|gordita|quesadill|elote|pan\b|cafe|starbucks|oxxo|botana|helado|nieve|refresco|coca|agua\b|jugo|lonche|garnach/],
-  ["Súper", "🛒", /super|soriana|walmart|bodega|chedraui|despensa|mandado|abarrote|costco|sams|aurrera/],
+  ["Préstamos", "🤝", /prest|fiado|me debe/],
+  ["Vicios", "🚬", /cigarr|tabaco|vape|vaper|alcohol|chela|cerveza|caguama|mezcal|tequila|casino|apuesta|caliente\.mx|codere/],
+  ["Comida", "🌮", /paste|cacahuate|papitas|galleta|rappi|didi food|uber eats|atole|tamal|tortilla|bonafont|garrafon|taquito|taco|pizza|comida|comer|desayun|almuerz|cena|torta|tamal|hamburg|sushi|restaur|fonda|antojit|pollo|carne|gordita|quesadill|elote|pan\b|cafe|starbucks|oxxo|botana|helado|nieve|refresco|coca|agua\b|jugo|lonche|garnach/],
+  ["Súper", "🛒", /leche|huevo|chocolate|tienda|tiendita|abarrote|miscelanea|super|soriana|walmart|bodega|chedraui|despensa|mandado|abarrote|costco|sams|aurrera/],
   ["Transporte", "⛽", /gasolin|gas\b.*carro|uber|didi|taxi|camion|pasaje|metro|estacionami|caseta|peaje|llanta|mecanic|servicio del (carro|coche)|verificac|refaccion/],
   ["Casa y servicios", "🏠", /renta|luz|cfe|agua potable|internet|telmex|izzi|totalplay|gas\b|telefono|celular|recarga|plan\b|predial|mantenimiento/],
-  ["Salud", "💊", /farmacia|doctor|medic|consulta|dentista|analisis|laboratorio|lentes|hospital|vitamina/],
+  ["Salud", "💊", /gym|gimnasio|farmacia|doctor|medic|consulta|dentista|analisis|laboratorio|lentes|hospital|vitamina/],
   ["Diversión", "🎉", /cine|netflix|spotify|disney|hbo|max\b|juego|videojuego|steam|xbox|play|concierto|bar\b|chela|cerveza|antro|fiesta|salida|boliche|evento|boleto/],
   ["Ropa y cuidado", "👕", /ropa|tenis|zapato|playera|pantalon|camisa|corte de pelo|peluqueria|barberia|perfume|crema|shampoo/],
   ["Regalos", "🎁", /regalo|detalle para|flores|cumpleanos de/],
   ["Aprender", "📚", /libro|curso|clase|udemy|escuela|colegiatura|taller|capacitacion/],
   ["Trabajo y negocio", "💼", /negocio|proveedor|material|herramienta|hosting|dominio|github|publicidad|anuncio|mercancia|inventario|plata 925|joyeria/],
   ["Mascotas", "🐾", /perr|gat|veterinari|croqueta|mascota/],
-  ["Deudas y ahorro", "🏦", /tarjeta|credito|mensualidad|abono|prestamo|deuda|ahorro|inversion|afore|cetes/]
+  ["Deudas y ahorro", "🏦", /liverpool|coppel|elektra|tarjeta|credito|mensualidad|abono|prestamo|deuda|ahorro|inversion|afore|cetes/]
 ];
 var ICONO_ING = "💰";
 /* Lo que Chelsea aprende de tus correcciones: concepto → categoría y motivo */
@@ -406,6 +444,8 @@ function aprender(t, cat, emo) {
 function emocionObvia(concepto, cat) {
   var s = sinAcentos(concepto).toLowerCase();
   if (/helado|nieve|pastel|dulce|chocolate|botana|papitas|galleta|cafe|starbucks|refresco|antojit|postre|frappe|donas|churro/.test(s)) return "Antojo";
+  if (/casino|apuesta/.test(s)) return "Impulso";
+  if (/cigarr|vape/.test(s)) return "Antojo";
   if (/chela|cerveza|bar\b|antro|cine|netflix|spotify|juego|concierto/.test(s)) return "Gusto";
   return { "Comida": "Necesidad", "Súper": "Necesidad", "Casa y servicios": "Necesidad", "Salud": "Necesidad", "Transporte": "Necesidad",
            "Deudas y ahorro": "Necesidad", "Mascotas": "Cariño", "Aprender": "Crecer", "Trabajo y negocio": "Trabajo", "Regalos": "Cariño", "Diversión": "Gusto" }[cat] || "";
@@ -420,7 +460,7 @@ function iconoCat(c) { for (var i = 0; i < CATEGORIAS.length; i++) if (CATEGORIA
 
 /* El motivo emocional: el "por qué" detrás del dinero */
 var EMOCIONES = [
-  ["Necesidad",   /necesit|hacia falta|ya no tenia|se acabo|se me acabo|urgente|obligatori|tocaba|toca pagar|ni modo|ya era hora|se descompuso|se rompio/],
+  ["Necesidad",   /necesidad|necesit|hacia falta|ya no tenia|se acabo|se me acabo|urgente|obligatori|tocaba|toca pagar|ni modo|ya era hora|se descompuso|se rompio/],
   ["Antojo",      /antojo|antoje|se me antojo|ganas de|tenia hambre|tenia sed|pa(ra)? el antojo/],
   ["Celebración", /celebr|festej|cumple|me lo merezco|merecido|premio|logr|aniversario|gane/],
   ["Estrés",      /estres|ansie|triste|bajon|mal dia|desestres|agobi|enojad|frustr|para sentirme mejor|cansad/],
@@ -429,7 +469,7 @@ var EMOCIONES = [
   ["Cariño",      /para mi novia|para mi mama|para mi papa|para alguien|de regalo|sorpresa|detalle/],
   ["Crecer",      /aprend|curso|invertir|inversion|para el negocio|para mi proyecto|mejorar|crecer|herramienta/],
   ["Trabajo",     /trabajo|chamba|oficina|cliente|llanterama/],
-  ["Gusto",       /porque quise|me dio gusto|por gusto|me lo compre|me consenti|para mi/]
+  ["Gusto",       /porque quise|me dio gusto|por gusto|me lo compre|me consenti|tonteria/]
 ];
 function emocionDe(t) {
   var s = sinAcentos(t).toLowerCase();
@@ -449,11 +489,13 @@ function partirMotivo(s) {
 }
 function limpiarConcepto(c) {
   c = (" " + c + " ")
+    .replace(/\b(hola|oye|podrias|puedes|me (?:haces|ayudas)|ayudame|quiero|necesito que|registra(?:r|ron|n|lo)?|registro|apunta(?:r|lo|me)?|a punto|apunto|anota(?:r|lo|me)?|igual|tambien|un gasto que|gastos? que|que acabo de hacer|que hice|hice|lo que|por concepto de|concepto de|en concepto de|el dia de|del dia|gastos? de|gastos? del|gastos? en|registrar? (?:de|en)|mi gasto)\b/g, " ")
     .replace(/\b(me gaste|gaste|me gasté|pague|compre|me costo|costo|me salio|salio en|solte|me fueron|se me fueron|se fueron|fueron|son|un gasto|gasto|de gasto|anota|apunta|registra|pon|chelsea)\b/g, " ")
     .replace(/\b(me pagaron|gane|cobre|recibi|me depositaron|me cayo|me cayeron|me entro|me entraron|me transfirieron|me dieron|ingreso|un ingreso|de ingreso|vendi)\b/g, " ")
     .replace(/^\s*(en|de|por|para|del|la|el|los|las|un|una|unos|unas)\s+/, " ").replace(/\s+(en|de|por|para|del)\s*$/, " ")
     .replace(/\b(hoy|ahorita|ahora|ayer|pesos|peso|varos|mxn)\b/g, " ").replace(/\s+/g, " ").trim();
-  c = c.replace(/^(en|de|por|para|del|la|el|los|las|un|una|unos|unas)\s+/, "").replace(/^(en|de|por|para|del|la|el|los|las|un|una|unos|unas)\s+/, "");
+  for (var k = 0; k < 4; k++) c = c.replace(/^(en|de|por|para|del|la|el|los|las|un|una|unos|unas|que|y|a)\s+/, "").replace(/\s+(en|de|por|para|del|la|el|y|que|a)$/, "");
+  c = c.replace(/\b(de|en)\s+(de|en)\b/g, "$2").replace(/\s+/g, " ").trim();
   return c;
 }
 
@@ -492,11 +534,46 @@ function sacarFechaHora(s) {
   return { fecha: d, quitar: usado };
 }
 
+/* Fecha de un gasto dicho después: "ayer", "antier", "el sábado", "hace 3 días", "el 12" */
+function fechaPasada(s) {
+  var h = new Date(), d = null, m, quitar = "";
+  if ((m = s.match(/\b(antier|anteayer|antes de ayer)\b/))) { d = new Date(h); d.setDate(h.getDate() - 2); quitar = m[0]; }
+  else if ((m = s.match(/\bayer\b/))) { d = new Date(h); d.setDate(h.getDate() - 1); quitar = m[0]; }
+  else if ((m = s.match(/\bhace (\d+|un|una|dos|tres) (dias?|semanas?)\b/))) {
+    var n = { un: 1, una: 1, dos: 2, tres: 3 }[m[1]] || Number(m[1]); d = new Date(h); d.setDate(h.getDate() - n * (/semana/.test(m[2]) ? 7 : 1)); quitar = m[0];
+  }
+  else if ((m = s.match(/\b(?:el|este|el pasado|el ultimo)\s+(lunes|martes|miercoles|jueves|viernes|sabado|domingo)(?: pasado)?\b/))) {
+    var obj = ["domingo","lunes","martes","miercoles","jueves","viernes","sabado"].indexOf(m[1]);
+    var dif = (h.getDay() - obj + 7) % 7 || 7; d = new Date(h); d.setDate(h.getDate() - dif); quitar = m[0];
+  }
+  else if ((m = s.match(/\b(?:el|del)\s+(\d{1,2})(?:\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre))?\b(?!\s*(?:pesos|varos|mxn))/))) {
+    var dia = Number(m[1]), mes = m[2] ? ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"].indexOf(m[2]) : h.getMonth();
+    if (dia >= 1 && dia <= 31) { d = new Date(h.getFullYear(), mes, dia, 13, 0); if (d > h) d.setFullYear(d.getFullYear() - 1); quitar = m[0]; }
+  }
+  if (!d) return null;
+  if (d.toDateString() !== h.toDateString() && quitar !== "") d.setHours(13, 0, 0, 0);
+  return { fecha: d, quitar: quitar };
+}
+var RE_PRESTAMO_DADO = /\b(le preste|preste|prestamo (?:a|para|que le)|le di prestado|di prestado|le fie|fiado a)\b/;
+var RE_PRESTAMO_COBRADO = /\b(me (?:pago|pagaron|regreso|regresaron|devolvio|devolvieron)\b.*\b(prest|debia|fiado)|me pago lo que me debia|pago del prestamo|me regreso lo que le preste|me devolvio lo que le preste|(?:dinero|prestamo) que le (?:habia )?(?:preste|hice))/;
+
 function periodoDe(s) {
-  if (/\b(hoy|del dia|de hoy|el dia)\b/.test(s)) return "dia";
-  if (/\bsemana\b/.test(s)) return "semana";
-  if (/\b(ano|anual)\b/.test(s)) return "ano";
-  return "mes";
+  var h = new Date(), m;
+  if (/\b(antier|anteayer)\b/.test(s)) return { p: "dia", off: -2 };
+  if (/\bayer\b/.test(s)) return { p: "dia", off: -1 };
+  if (/\b(hoy|del dia|de hoy|el dia)\b/.test(s)) return { p: "dia", off: 0 };
+  if (/\bsemana (pasada|anterior)\b/.test(s)) return { p: "semana", off: -1 };
+  if (/\bsemana\b/.test(s)) return { p: "semana", off: 0 };
+  if (/\bmes (pasado|anterior)\b/.test(s)) return { p: "mes", off: -1 };
+  if ((m = s.match(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/))) {
+    var mi = MESES.indexOf(m[1]), off = mi - h.getMonth(); if (off > 0) off -= 12; return { p: "mes", off: off };
+  }
+  if (/\b(ano pasado)\b/.test(s)) return { p: "ano", off: -1 };
+  if (/\b(ano|anual)\b/.test(s)) return { p: "ano", off: 0 };
+  if ((m = s.match(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/))) {
+    var obj = ["domingo","lunes","martes","miercoles","jueves","viernes","sabado"].indexOf(m[1]); return { p: "dia", off: -((h.getDay() - obj + 7) % 7) };
+  }
+  return { p: "mes", off: 0 };
 }
 
 /* Intención principal. Devuelve {accion, ...} */
@@ -518,6 +595,9 @@ function entender(original) {
   if (/\b(borra|elimina|quita|cancela)\b.*\b(ultimo|ultima|eso|lo de antes|lo que dije)\b|\bme equivoque\b|\bno era eso\b/.test(s)) return { accion: "borrar_ultimo" };
 
   // Consultas de dinero y reportes
+  if (/\b(presupuesto|tope|limite)\b/.test(s) && !sacarMonto(s)) return { accion: "presupuesto" };
+  if (/\b(cuanto me deben|quien me debe|prestamos|lo que me deben)\b/.test(s)) return { accion: "deben" };
+  if (/\b(como me fue|que gaste|cuanto gaste|gastos de (?:ayer|hoy|la semana|el mes|noviembre|diciembre|enero))\b/.test(s) && !/\b(gaste|pague|compre)\s+\d/.test(s)) return { accion: /en que/.test(s) ? "reporte_categorias" : "reporte", periodo: periodoDe(s) };
   if (/\b(reporte|resumen|balance|como voy|como ando|como vamos|como va|cuanto (llevo|he|gaste|gane|me queda|tengo)|en que (gaste|se me|se fue)|mis gastos|mis ingresos|estado de cuenta|cuanto dinero)\b/.test(s)
       && !/\b(gaste|pague|compre|me pagaron|gane|cobre)\s+\d/.test(s)) {
     if (/\b(en que|categoria|donde)\b/.test(s)) return { accion: "reporte_categorias", periodo: periodoDe(s) };
@@ -543,17 +623,27 @@ function entender(original) {
   }
 
   // Dinero
-  var esIngreso = /\b(me pagaron|gane|cobre|recibi|me depositaron|me cayo|me cayeron|me entro|me entraron|me transfirieron|me dieron|ingreso|vendi|quincena|sueldo|nomina|aguinaldo|comision)\b/.test(s);
+  var esIngreso = /\b(me pago|me regreso|me devolvio|me pagaron|gane|cobre|recibi|me depositaron|me cayo|me cayeron|me entro|me entraron|me transfirieron|me dieron|ingreso|vendi|quincena|sueldo|nomina|aguinaldo|comision)\b/.test(s);
   var esGasto = /\b(gaste|pague|compre|costo|salio en|solte|se me fueron|fueron|gasto|me cobraron|invert)\b/.test(s);
   var mm = sacarMonto(s);
   if (mm && (esIngreso || esGasto || !/\b(anota|apunta|nota)\b/.test(s))) {
-    var pm = partirMotivo(mm.resto);
+    var fp = fechaPasada(s), fecha = fp ? fp.fecha : new Date();
+    var pm = partirMotivo(fp && fp.quitar ? (" " + mm.resto + " ").replace(fp.quitar, " ").replace(/\s+/g, " ").trim() : mm.resto);
     var concepto = limpiarConcepto(pm.base) || (esIngreso ? "ingreso" : "sin concepto");
     var tipo = esIngreso && !/\b(me cobraron|pague|gaste|compre)\b/.test(s) ? "ingreso" : "gasto";
-    var fh2 = sacarFechaHora(s); // "ayer" etc.
-    var fecha = /\bayer\b/.test(s) ? new Date(Date.now() - 864e5) : new Date();
-    return { accion: tipo, monto: mm.monto, texto: concepto, motivo: pm.motivo, emocion: emocionDe(pm.motivo + " " + s),
-             categoria: tipo === "gasto" ? categoriaDe(concepto + " " + pm.motivo) : categoriaIngreso(concepto), fecha: fecha.toISOString() };
+    var categoria = tipo === "gasto" ? categoriaDe(concepto + " " + pm.motivo) : categoriaIngreso(concepto);
+    // Préstamos: no son gasto ni ingreso real; se llevan aparte
+    if (RE_PRESTAMO_COBRADO.test(s)) {
+      tipo = "ingreso"; categoria = "Préstamos";
+      var quien = (s.match(/^(?:\S+\s+){0,1}?(mi \w+|[a-z]+)\s+me\s+(?:pago|pagaron|regreso|devolvio)/) || [])[1];
+      concepto = "Me pagó préstamo" + (quien && !/^(ya|hoy|ayer)$/.test(quien) ? ": " + quien : "");
+    } else if (RE_PRESTAMO_DADO.test(s)) {
+      tipo = "gasto"; categoria = "Préstamos";
+      var aQuien = (s.match(/\b(?:a|para)\s+(mi \w+|[a-z]+)/) || [])[1];
+      concepto = "Préstamo" + (aQuien ? " a " + aQuien : "");
+    }
+    return { accion: tipo, monto: mm.monto, texto: concepto, motivo: pm.motivo, emocion: categoria === "Préstamos" ? "" : emocionDe(pm.motivo + " " + s),
+             categoria: categoria, fecha: fecha.toISOString() };
   }
   // Notas
   if (/^(anota|apunta|nota|toma nota|guarda|escribe|apuntame|anotame)\b/.test(s) || /\b(anota|apunta) que\b/.test(s)) {
@@ -570,7 +660,8 @@ function entender(original) {
 }
 function categoriaIngreso(c) {
   var s = sinAcentos(c).toLowerCase();
-  if (/llanterama|sueldo|nomina|quincena|trabajo|aguinaldo|comision|bono/.test(s)) return "Trabajo";
+  if (/prest|me debia/.test(s)) return "Préstamos";
+  if (/llanterama|sueldo|nomina|quincena|trabajo|aguinaldo|comision|bono|pago de/.test(s)) return "Trabajo";
   if (/venta|vendi|cliente|proyecto|freelance|app|pagina/.test(s)) return "Ventas y proyectos";
   if (/regalo|me regalaron/.test(s)) return "Regalo";
   return "Otros ingresos";
@@ -584,8 +675,11 @@ var pregunta = null; // { tipo:"nota", texto }
 function ejecutar(int) {
   switch (int.accion) {
     case "gasto": case "ingreso": {
+      // Anti-duplicado: lo mismo, mismo monto, en menos de 3 minutos = repetición de voz
+      var rep0 = datos.filter(function (d) { return d.tipo === int.accion && Number(d.monto) === Number(int.monto) && Date.now() - (d.creado || aFecha(d.fecha).getTime()) < 180000; })[0];
+      if (rep0 && !int.forzar) { pregunta = { tipo: "duplicado", int: int }; return { dice: "Ya tengo " + dineroDicho(int.monto) + " de " + rep0.texto + " hace un momento. ¿Es otro igual?", nota: "Di «sí» para registrarlo otra vez" }; }
       var emo = int.emocion;
-      if (!emo && int.accion === "gasto") { var rec0 = recordado(int.texto); emo = (rec0 && rec0.e) || emocionObvia(int.texto, int.categoria); }
+      if (!emo && int.accion === "gasto" && int.categoria !== "Préstamos") { var rec0 = recordado(int.texto); emo = (rec0 && rec0.e) || emocionObvia(int.texto, int.categoria); }
       var r = agregar({ tipo: int.accion, texto: int.texto, monto: int.monto, categoria: int.categoria, motivo: int.motivo, emocion: emo, fecha: int.fecha });
       irSuave("inicio");
       return frasesDinero(r);
@@ -608,6 +702,8 @@ function ejecutar(int) {
       return { dice: "Anotado.", nota: cap(int.texto) };
     }
     case "reporte": return reporteVoz(int.periodo);
+    case "presupuesto": return presupuestoVoz();
+    case "deben": { var dd = teDeben(); return { dice: dd ? "En total te deben " + dineroDicho(dd) + "." : "Nadie te debe nada. Todo saldado." }; }
     case "reporte_categorias": return reporteCategoriasVoz(int.periodo);
     case "reporte_emociones": return reporteEmocionesVoz(int.periodo);
     case "leer": return leerLista(int.tipo);
@@ -619,6 +715,7 @@ function ejecutar(int) {
     }
     case "confirmar": {
       var p = pregunta; pregunta = null;
+      if (p && p.tipo === "duplicado") { p.int.forzar = true; return ejecutar(p.int); }
       if (p && p.tipo === "nota") { agregar({ tipo: "nota", texto: p.texto, estado: "activa" }); return { dice: "Guardado como nota." }; }
       return { dice: "Va." };
     }
@@ -650,10 +747,17 @@ function ejecutar(int) {
 }
 
 function frasesDinero(r) {
-  var esG = r.tipo === "gasto";
-  var base = (esG ? "Anoté " : "Qué bien. Registré ") + dineroDicho(r.monto) + (esG ? " en " : " de ") + r.texto + ".";
+  var esG = r.tipo === "gasto", f = aFecha(r.fecha), hoyS = new Date().toDateString();
+  var cuando = f.toDateString() === hoyS ? "" : " (" + nombrePeriodo("dia", Math.round((new Date(f.getFullYear(), f.getMonth(), f.getDate()) - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 864e5)) + ")";
+  if (esPrestamo(r)) {
+    var deben = teDeben();
+    return { destello: (esG ? "→" : "←") + dinero(r.monto), dice: (esG ? "Anoté que prestaste " : "Anoté que te regresaron ") + dineroDicho(r.monto) + cuando + ". En total te deben " + dineroDicho(deben) + ".", nota: "Préstamo · no cuenta como gasto ni ingreso" };
+  }
+  var base = (esG ? "Anoté " : "Qué bien. Registré ") + dineroDicho(r.monto) + (esG ? " en " : " de ") + r.texto + cuando + ".";
   var extra = "";
-  if (esG && r.emocion && r.emocion !== "Necesidad") {
+  var alerta = esG ? alertaPresupuesto(r) : "";
+  if (alerta) extra = " " + alerta;
+  else if (esG && r.emocion && r.emocion !== "Necesidad") {
     var sem = movimientos("semana").filter(function (d) { return d.tipo === "gasto" && d.emocion === r.emocion; });
     var tot = sem.reduce(function (a, d) { return a + d.monto; }, 0);
     var com = { "Antojo": "en antojos", "Impulso": "por impulso", "Estrés": "cuando andas estresado", "Celebración": "en celebrar", "Necesidad": "en necesidades", "Convivir": "conviviendo", "Cariño": "en detalles para otros", "Crecer": "en crecer", "Trabajo": "por trabajo", "Gusto": "en darte gustos" }[r.emocion] || "";
@@ -666,6 +770,66 @@ function frasesDinero(r) {
   }
   var mes = totales("mes");
   return { destello: (esG ? "−" : "+") + dinero(r.monto), dice: base + extra, nota: (esG ? r.categoria + (r.emocion ? " · " + r.emocion : "") : r.categoria) + " · balance del mes " + dinero(mes.ingresos - mes.gastos) };
+}
+
+/* =====================================================================
+   PRESUPUESTOS — sugeridos con el mes anterior; te avisa al acercarte
+   ===================================================================== */
+var K_PRES = "chelsea4_presupuestos";
+var presupuestos = leer(K_PRES, {});           // { "2026-12": { "Comida": 3000, ... } }
+function claveMes(off) { var r = rango("mes", off || 0).ini; return r.getFullYear() + "-" + String(r.getMonth() + 1).padStart(2, "0"); }
+function redondear(n) { return n <= 0 ? 0 : Math.ceil(n / 50) * 50; }
+/* Gasto de un mes llevado a mes completo. Los pagos fijos (deudas,
+   servicios) no se multiplican; lo variable se escala a los días del mes. */
+var FIJAS = /Deudas|Casa y servicios/;
+function mesCompleto(off) {
+  var mv = movimientos("mes", off).filter(function (d) { return d.tipo === "gasto" && !esPrestamo(d); });
+  var r = rango("mes", off), diasMes = Math.round((r.fin - r.ini) / 864e5);
+  if (!mv.length) return { porCat: {}, dias: 0 };
+  var hasta = off === 0 ? new Date() : r.fin, desde = Math.max(aFecha(mv[0].fecha), r.ini);
+  var dias = Math.max(1, Math.ceil((hasta - desde) / 864e5)), factor = diasMes / dias, porCat = {};
+  mv.forEach(function (d) { var c = d.categoria || "Otros"; porCat[c] = (porCat[c] || 0) + Number(d.monto); });
+  Object.keys(porCat).forEach(function (c) { if (!FIJAS.test(c)) porCat[c] *= factor; });
+  return { porCat: porCat, dias: dias };
+}
+/* Sugerencia para el mes (off): el mes anterior si tiene al menos 15 días
+   registrados; si no, lo que llevas del mes. A lo que no es necesidad
+   (antojos, vicios, diversión, otros) le recorta 10%. */
+function sugerirPresupuesto(off) {
+  off = off || 0;
+  var base = mesCompleto(off - 1);
+  if (base.dias < 15) base = mesCompleto(Math.min(off, 0));
+  if (base.dias < 3) return {};
+  var sug = {};
+  Object.keys(base.porCat).forEach(function (c) {
+    var v = base.porCat[c]; if (/Vicios|Diversión|Otros|Ropa/.test(c)) v *= .9;
+    if (v >= 20) sug[c] = redondear(v);
+  });
+  return sug;
+}
+function presupuestoDe(off) {
+  var k = claveMes(off || 0);
+  if (!presupuestos[k]) { var s0 = sugerirPresupuesto(off || 0); if (Object.keys(s0).length) { presupuestos[k] = { cats: s0, sugerido: true }; escribir(K_PRES, presupuestos); } }
+  return presupuestos[k] || { cats: {}, sugerido: true };
+}
+function alertaPresupuesto(r) {
+  if (esPrestamo(r)) return "";
+  var off = 0, f = aFecha(r.fecha), hoy = new Date(); off = (f.getFullYear() - hoy.getFullYear()) * 12 + f.getMonth() - hoy.getMonth();
+  var pr = presupuestoDe(off).cats, tope = pr[r.categoria]; if (!tope) return "";
+  var gastado = totales("mes", off).cats[r.categoria] || 0, pct = gastado / tope;
+  var antes = (gastado - r.monto) / tope;
+  if (pct >= 1 && antes < 1) return "Ojo: con esto te pasaste del presupuesto de " + r.categoria.toLowerCase() + " (" + dineroDicho(gastado) + " de " + dineroDicho(tope) + ").";
+  if (pct >= 1) return "Ya vas " + dineroDicho(gastado - tope) + " arriba del presupuesto de " + r.categoria.toLowerCase() + ".";
+  if (pct >= .8) return "Vas en " + Math.round(pct * 100) + "% de tu presupuesto de " + r.categoria.toLowerCase() + "; te quedan " + dineroDicho(tope - gastado) + ".";
+  return "";
+}
+function presupuestoVoz() {
+  var pr = presupuestoDe(0).cats, t = totales("mes", 0), cats = Object.keys(pr);
+  irSuave("dinero"); elegirPeriodo("mes", 0);
+  if (!cats.length) return { dice: "Todavía no tengo datos para sugerirte un presupuesto. Cuando registres unos días de gastos te propongo uno." };
+  var tot = cats.reduce(function (a, c) { return a + pr[c]; }, 0);
+  var cerca = cats.map(function (c) { return [c, (t.cats[c] || 0) / pr[c]]; }).filter(function (x) { return x[1] >= .8; }).sort(function (a, b) { return b[1] - a[1]; });
+  return { dice: "Tu presupuesto del mes es " + dineroDicho(tot) + " y llevas " + dineroDicho(t.gastos) + "." + (cerca.length ? " Cuidado con " + cerca.slice(0, 2).map(function (x) { return x[0].toLowerCase() + " (" + Math.round(x[1] * 100) + "%)"; }).join(" y ") + "." : " Vas dentro de todos tus topes."), nota: "Lo ves en Dinero → Presupuesto" };
 }
 
 /* Respuesta al "¿por qué?" después de un gasto */
@@ -685,7 +849,7 @@ function intentarMotivo(texto) {
 /* ---------- Datos ---------- */
 function detalleDe(d) { var o = {}; ["categoria", "motivo", "emocion", "fechaHora", "estado"].forEach(function (k) { if (d[k]) o[k] = d[k]; }); return o; }
 function agregar(o) {
-  var d = { id: uid(), tipo: o.tipo, texto: cap(o.texto || ""), monto: o.monto || null, fecha: o.fecha || new Date().toISOString(),
+  var d = { id: uid(), creado: Date.now(), tipo: o.tipo, texto: cap(o.texto || ""), monto: o.monto || null, fecha: o.fecha || new Date().toISOString(),
             categoria: o.categoria || "", motivo: o.motivo || "", emocion: o.emocion || "", fechaHora: o.fechaHora || "", estado: o.estado || "" };
   datos.push(d); guardarDatos();
   encolar({ accion: "agregar", id: d.id, fecha: d.fecha, tipo: d.tipo, texto: d.texto, monto: d.monto, categoria: d.categoria,
@@ -703,60 +867,93 @@ function cambiarEstado(id, estado) {
   encolar({ accion: "actualizar_detalle", id: id, estado: estado === "hecho" ? "realizado" : estado, detalle: JSON.stringify(detalleDe(d)) });
 }
 
-/* ---------- Periodos y totales ---------- */
-function rango(p) {
-  var h = new Date(), ini = new Date(h.getFullYear(), h.getMonth(), h.getDate());
-  if (p === "semana") { var dia = (ini.getDay() + 6) % 7; ini.setDate(ini.getDate() - dia); }
-  if (p === "mes") ini = new Date(h.getFullYear(), h.getMonth(), 1);
-  if (p === "ano") ini = new Date(h.getFullYear(), 0, 1);
-  return ini;
+/* ---------- Periodos y totales ----------
+   Cada periodo se puede mover hacia atrás: off = 0 es el actual, -1 el anterior…
+   Los préstamos NO cuentan como gasto ni ingreso: se llevan aparte. */
+var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function rango(p, off) {
+  off = off || 0;
+  var h = new Date(), ini, fin;
+  if (p === "dia") { ini = new Date(h.getFullYear(), h.getMonth(), h.getDate() + off); fin = new Date(ini); fin.setDate(ini.getDate() + 1); }
+  else if (p === "semana") { ini = new Date(h.getFullYear(), h.getMonth(), h.getDate()); ini.setDate(ini.getDate() - (ini.getDay() + 6) % 7 + off * 7); fin = new Date(ini); fin.setDate(ini.getDate() + 7); }
+  else if (p === "ano") { ini = new Date(h.getFullYear() + off, 0, 1); fin = new Date(h.getFullYear() + off + 1, 0, 1); }
+  else { ini = new Date(h.getFullYear(), h.getMonth() + off, 1); fin = new Date(h.getFullYear(), h.getMonth() + off + 1, 1); }
+  return { ini: ini, fin: fin };
 }
-function movimientos(p) { var ini = rango(p); return datos.filter(function (d) { return (d.tipo === "gasto" || d.tipo === "ingreso") && new Date(d.fecha) >= ini; }); }
-function totales(p) {
-  var t = { ingresos: 0, gastos: 0, cats: {}, emos: {}, n: 0 };
-  movimientos(p).forEach(function (d) {
+function nombrePeriodo(p, off, corto) {
+  off = off || 0; var r = rango(p, off);
+  if (p === "dia") { if (off === 0) return "hoy"; if (off === -1) return "ayer"; return (corto ? "" : "el ") + DIAS[r.ini.getDay()] + " " + r.ini.getDate() + " de " + MESES[r.ini.getMonth()]; }
+  if (p === "semana") { if (off === 0) return "esta semana"; if (off === -1) return "la semana pasada"; var f = new Date(r.fin); f.setDate(f.getDate() - 1); return "la semana del " + r.ini.getDate() + " " + MESES[r.ini.getMonth()].slice(0, 3) + " al " + f.getDate() + " " + MESES[f.getMonth()].slice(0, 3); }
+  if (p === "ano") return off === 0 ? "este año" : "el año " + r.ini.getFullYear();
+  if (off === 0) return "este mes"; if (off === -1) return MESES[r.ini.getMonth()] + " (mes pasado)";
+  return MESES[r.ini.getMonth()] + " " + r.ini.getFullYear();
+}
+/* Fechas que vienen de Sheets pueden ser "13/12/2026 10:00"; JavaScript no las entiende solo */
+function aFecha(v) {
+  if (v instanceof Date) return v;
+  var t = String(v || ""), m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 12), +(m[5] || 0), +(m[6] || 0));
+  var d = new Date(t); return isNaN(d) ? new Date(0) : d;
+}
+function movimientos(p, off) {
+  var r = rango(p, off);
+  return datos.filter(function (d) { if (d.tipo !== "gasto" && d.tipo !== "ingreso") return false; var f = aFecha(d.fecha); return f >= r.ini && f < r.fin; })
+    .sort(function (a, b) { return aFecha(a.fecha) - aFecha(b.fecha); });
+}
+function esPrestamo(d) { return d.categoria === "Préstamos"; }
+function totales(p, off) {
+  var t = { ingresos: 0, gastos: 0, cats: {}, emos: {}, n: 0, prestado: 0, cobrado: 0 };
+  movimientos(p, off).forEach(function (d) {
     var m = Number(d.monto) || 0; t.n++;
+    if (esPrestamo(d)) { if (d.tipo === "gasto") t.prestado += m; else t.cobrado += m; return; }
     if (d.tipo === "ingreso") t.ingresos += m;
     else { t.gastos += m; t.cats[d.categoria || "Otros"] = (t.cats[d.categoria || "Otros"] || 0) + m; t.emos[d.emocion || "Sin motivo"] = (t.emos[d.emocion || "Sin motivo"] || 0) + m; }
   });
+  t.ingresos = Math.round(t.ingresos * 100) / 100; t.gastos = Math.round(t.gastos * 100) / 100;
   return t;
+}
+/* Lo que te deben en total (todos los préstamos dados menos los cobrados) */
+function teDeben() {
+  var d = 0; datos.forEach(function (x) { if (esPrestamo(x)) d += (x.tipo === "gasto" ? 1 : -1) * (Number(x.monto) || 0); }); return Math.max(0, d);
 }
 function ordenar(obj) { return Object.keys(obj).map(function (k) { return [k, obj[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
 var NOMBRE_P = { dia: "hoy", semana: "esta semana", mes: "este mes", ano: "este año" };
+var periodoOff = 0;
 
-function consejo(p) {
-  var t = totales(p), out = [];
-  if (!t.n) return "Todavía no hay movimientos " + NOMBRE_P[p] + ". Cuando me digas tus gastos te cuento cómo vas.";
+function consejo(p, off) {
+  off = off || 0;
+  var t = totales(p, off), out = [], NP = {}; NP[p] = nombrePeriodo(p, off);
+  if (!t.n) return "No hay movimientos en " + NP[p] + ".";
   var bal = t.ingresos - t.gastos;
-  out.push(bal >= 0 ? "Vas " + dineroDicho(bal) + " arriba " + NOMBRE_P[p] + "." : "Ojo: gastaste " + dineroDicho(-bal) + " más de lo que entró " + NOMBRE_P[p] + ".");
+  out.push(bal >= 0 ? "Vas " + dineroDicho(bal) + " arriba en " + NP[p] + "." : "Ojo: en " + NP[p] + " gastaste " + dineroDicho(-bal) + " más de lo que entró.");
   var cats = ordenar(t.cats);
   if (cats.length && t.gastos) out.push("Lo que más pesa es " + cats[0][0].toLowerCase() + " (" + Math.round(cats[0][1] / t.gastos * 100) + "% del gasto).");
   var emo = ordenar(t.emos).filter(function (e) { return e[0] !== "Necesidad" && e[0] !== "Sin motivo"; });
   if (emo.length && t.gastos && emo[0][1] / t.gastos > .2) out.push("El " + Math.round(emo[0][1] / t.gastos * 100) + "% salió por " + emo[0][0].toLowerCase() + "; ahí está tu margen para ahorrar.");
-  if (p === "mes") {
-    var dias = new Date().getDate(), finMes = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
-    var proy = t.gastos / dias * finMes;
+  if (t.prestado || t.cobrado) out.push("Aparte prestaste " + dineroDicho(t.prestado) + (t.cobrado ? " y te regresaron " + dineroDicho(t.cobrado) : "") + "; eso no cuenta como gasto.");
+  if (p === "mes" && off === 0) {
+    var mc = mesCompleto(0), proy = Object.keys(mc.porCat).reduce(function (a, c) { return a + mc.porCat[c]; }, 0);
     out.push("A este ritmo cerrarías el mes con unos " + dineroDicho(proy) + " de gasto.");
   }
   return out.join(" ");
 }
-function reporteVoz(p) {
-  var t = totales(p);
-  if (!t.n) return { dice: "No tengo movimientos " + NOMBRE_P[p] + " todavía." };
-  irSuave("dinero"); elegirPeriodo(p);
-  return { dice: "Resumen de " + NOMBRE_P[p] + ": entraron " + dineroDicho(t.ingresos) + ", salieron " + dineroDicho(t.gastos) + ". " + consejo(p), nota: "Balance " + dinero(t.ingresos - t.gastos) };
+function reporteVoz(per) {
+  var p = per.p || per, off = per.off || 0, t = totales(p, off), np = nombrePeriodo(p, off);
+  irSuave("dinero"); elegirPeriodo(p, off);
+  if (!t.n) return { dice: "No tengo movimientos de " + np + "." };
+  return { dice: "Resumen de " + np + ": entraron " + dineroDicho(t.ingresos) + ", salieron " + dineroDicho(t.gastos) + ". " + consejo(p, off), nota: "Balance " + dinero(t.ingresos - t.gastos) };
 }
-function reporteCategoriasVoz(p) {
-  var t = totales(p), c = ordenar(t.cats).slice(0, 3);
-  if (!c.length) return { dice: "No hay gastos " + NOMBRE_P[p] + "." };
-  irSuave("dinero"); elegirPeriodo(p);
-  return { dice: "En " + NOMBRE_P[p].replace("este ", "este ").replace("esta ", "esta ") + " gastaste más en " + c.map(function (x) { return x[0].toLowerCase() + " con " + dineroDicho(x[1]); }).join(", ") + "." };
+function reporteCategoriasVoz(per) {
+  var p = per.p || per, off = per.off || 0, t = totales(p, off), c = ordenar(t.cats).slice(0, 3);
+  irSuave("dinero"); elegirPeriodo(p, off);
+  if (!c.length) return { dice: "No hay gastos en " + nombrePeriodo(p, off) + "." };
+  return { dice: "En " + nombrePeriodo(p, off) + " gastaste más en " + c.map(function (x) { return x[0].toLowerCase() + " con " + dineroDicho(x[1]); }).join(", ") + "." };
 }
-function reporteEmocionesVoz(p) {
-  var t = totales(p), e = ordenar(t.emos).slice(0, 3);
-  if (!e.length) return { dice: "No hay gastos " + NOMBRE_P[p] + "." };
-  irSuave("dinero"); elegirPeriodo(p);
-  return { dice: "Por motivo: " + e.map(function (x) { return x[0].toLowerCase() + ", " + dineroDicho(x[1]); }).join("; ") + "." };
+function reporteEmocionesVoz(per) {
+  var p = per.p || per, off = per.off || 0, t = totales(p, off), e = ordenar(t.emos).slice(0, 3);
+  irSuave("dinero"); elegirPeriodo(p, off);
+  if (!e.length) return { dice: "No hay gastos en " + nombrePeriodo(p, off) + "." };
+  return { dice: "Por motivo, en " + nombrePeriodo(p, off) + ": " + e.map(function (x) { return x[0].toLowerCase() + ", " + dineroDicho(x[1]); }).join("; ") + "." };
 }
 function leerLista(tipo) {
   var l;
@@ -869,7 +1066,7 @@ function elegirVoz() {
 }
 if (window.speechSynthesis) { elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
 function hablar(texto, alTerminar) {
-  if (!ajustes.voz || !window.speechSynthesis) { alTerminar && alTerminar(); return; }
+  if (modoPrivado || !ajustes.voz || !window.speechSynthesis) { alTerminar && alTerminar(); return; }
   hablando = true; estado("hablando");
   if (escuchando) detenerEscucha();
   var u = new SpeechSynthesisUtterance(texto.replace(/\$/g, "")); u.lang = "es-MX"; u.rate = 1.04; u.pitch = 1.05;
@@ -962,10 +1159,30 @@ function traerDeSheets(silencioso) {
       cambios += datos.filter(function (d) { return !enSheet[d.id] && !enCola[d.id]; }).length;  // borrados en Sheets
       nuevos.sort(function (a, b) { return new Date(a.fecha) - new Date(b.fecha); });
       datos = nuevos; guardarDatos(); programarAvisos();
+      if (!leer("chelsea4_mig1", false) && !leer(K.cola, []).length) migrarHistorico();
       if (!silencioso) toast(cambios ? "Listo: " + cambios + " cambios desde Sheets" : "Todo estaba al día");
       return cambios;
     })
     .catch(function (e) { trayendo = false; if (!silencioso) toast(/clave/.test(e.message) ? "La clave no coincide con la del Sheet" : "No pude conectar con Sheets"); });
+}
+/* Limpieza única del historial: conceptos con palabras de relleno
+   ("Que hice de en la tienda" → "Tienda"), categorías "Otros" que ya se
+   reconocen, y préstamos que antes contaban como gasto/ingreso. */
+function migrarHistorico() {
+  var cambios = 0;
+  datos.forEach(function (d) {
+    if (d.tipo !== "gasto" && d.tipo !== "ingreso") return;
+    var antes = d.texto + "|" + d.categoria, base = limpiar(d.texto + " " + (d.motivo || ""));
+    var limpio = limpiarConcepto(limpiar(d.texto)); if (limpio && limpio.length >= 3) d.texto = cap(limpio);
+    if (/\bprest|me debia\b/.test(base)) d.categoria = "Préstamos";
+    else if (d.tipo === "gasto" && (!d.categoria || d.categoria === "Otros")) { var c = categoriaDe(d.texto); if (c !== "Otros") d.categoria = c; }
+    if (d.texto + "|" + d.categoria !== antes) {
+      cambios++;
+      encolar({ accion: "editar", id: d.id, texto: d.texto, monto: d.monto, categoria: d.categoria, motivo: d.motivo, emocion: d.emocion, detalle: JSON.stringify(detalleDe(d)) });
+    }
+  });
+  escribir("chelsea4_mig1", true); guardarDatos();
+  if (cambios) toast("Ordené " + cambios + " registros viejos (conceptos y préstamos)");
 }
 /* Se actualiza solo: al abrir la app, al volver a ella y cada 2 minutos,
    siempre que no haya nada esperando subir (para no pisar tus cambios). */
@@ -1026,7 +1243,7 @@ function pintarSync() {
                                        : "Todo está guardado en tu Google Sheet" + (ultimaSync ? " · " + ultimaSync.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" }) : "") + ".";
 }
 var periodoActual = "mes";
-function elegirPeriodo(p) { periodoActual = p; document.querySelectorAll("#periodos button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === p); }); pintarDinero(); }
+function elegirPeriodo(p, off) { periodoActual = p; periodoOff = off || 0; document.querySelectorAll("#periodos button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === p); }); pintarDinero(); guardarEstadoUI(); }
 
 function itemMov(d) {
   var g = d.tipo === "gasto";
@@ -1044,16 +1261,51 @@ function barras(obj, total, emo) {
   return l.map(function (x) { return '<div class="barra-cat"><div class="top"><span>' + (emo ? "" : iconoCat(x[0]) + " ") + escapar(x[0]) + '</span><span class="num">' + dinero(x[1]) + ' · ' + Math.round(x[1] / total * 100) + '%</span></div><div class="riel"><div class="relleno' + (emo ? " emo" : "") + '" style="width:' + Math.max(3, x[1] / l[0][1] * 100) + '%"></div></div></div>'; }).join("");
 }
 function pintarDinero() {
-  var t = totales(periodoActual), bal = t.ingresos - t.gastos;
-  $("lblBalance").textContent = "Balance de " + NOMBRE_P[periodoActual];
+  var p = periodoActual, off = periodoOff, t = totales(p, off), bal = t.ingresos - t.gastos;
+  $("perNombre").textContent = nombrePeriodo(p, off, true);
+  $("perAdelante").disabled = off >= 0;
+  $("lblBalance").textContent = "Balance · " + nombrePeriodo(p, off, true);
   $("cifraBalance").textContent = (bal < 0 ? "−" : "") + dinero(Math.abs(bal)); $("cifraBalance").style.color = bal < 0 ? "var(--coral)" : "var(--marfil)";
   $("rIng").textContent = dinero(t.ingresos); $("rGas").textContent = dinero(t.gastos);
-  $("consejo").textContent = consejo(periodoActual);
+  var deben = teDeben();
+  $("rPrest").innerHTML = (t.prestado || t.cobrado ? "🤝 Prestaste " + dinero(t.prestado) + (t.cobrado ? " · te regresaron " + dinero(t.cobrado) : "") + " · " : "") + (deben ? "Te deben en total <b>" + dinero(deben) + "</b>" : (t.prestado || t.cobrado ? "todo saldado" : ""));
+  $("consejo").textContent = consejo(p, off);
   $("porCategoria").innerHTML = barras(t.cats, t.gastos, false);
   $("porEmocion").innerHTML = barras(t.emos, t.gastos, true);
-  var mv = movimientos(periodoActual).slice().reverse();
-  $("movimientos").innerHTML = mv.length ? mv.map(itemMov).join("") : vacio("Dime «gasté 50 en tacos por antojo» y aparece aquí");
+  // Presupuesto: solo tiene sentido viendo un mes
+  $("secPres").style.display = p === "mes" ? "" : "none";
+  if (p === "mes") {
+    var pr = presupuestoDe(off), cats = Object.keys(pr.cats).sort(function (a, b) { return pr.cats[b] - pr.cats[a]; });
+    var totP = cats.reduce(function (a, c) { return a + pr.cats[c]; }, 0);
+    $("tituloPres").textContent = "Presupuesto" + (pr.sugerido ? " sugerido" : "") + (totP ? " · " + dinero(t.gastos) + " de " + dinero(totP) : "");
+    $("btnPresSug").textContent = pr.sugerido ? "Recalcular" : "Volver al sugerido";
+    $("presupuesto").innerHTML = cats.length ? cats.map(function (c) {
+      var g = t.cats[c] || 0, tope = pr.cats[c], pct = tope ? g / tope : 0;
+      return '<div class="barra-cat pres ' + (pct >= 1 ? "pasado" : pct >= .8 ? "cerca" : "") + '" data-pres="' + escapar(c) + '"><div class="top"><span>' + iconoCat(c) + " " + escapar(c) + '</span><span class="num">' + dinero(g) + ' <small>/ ' + dinero(tope) + '</small></span></div><div class="riel"><div class="relleno" style="width:' + Math.min(100, Math.max(2, pct * 100)) + '%"></div></div></div>';
+    }).join("") + '<p class="ayuda" style="margin-top:6px">Toca una categoría para cambiar su tope. ' + (off === 0 ? "Te aviso cuando llegues al 80%." : "") + '</p>' : vacio("Registra unos días de gastos y te sugiero un presupuesto");
+    if (off === 0) {
+      var sigu = sugerirPresupuesto(1), totS = Object.keys(sigu).reduce(function (a, c) { return a + sigu[c]; }, 0);
+      if (totS) $("presupuesto").innerHTML += '<div class="consejo" style="margin-top:10px">Para ' + MESES[rango("mes", 1).ini.getMonth()] + ' te sugiero un tope de <b>' + dinero(totS) + '</b>, según cómo va este mes (con 10% menos en antojos, vicios y otros). Se activa solo el día 1.</div>';
+    }
+  }
+  var mv = movimientos(p, off).slice().reverse();
+  $("movimientos").innerHTML = mv.length ? mv.map(itemMov).join("") : vacio("Sin movimientos en este periodo");
 }
+$("perAtras").addEventListener("click", function () { elegirPeriodo(periodoActual, periodoOff - 1); });
+$("perAdelante").addEventListener("click", function () { if (periodoOff < 0) elegirPeriodo(periodoActual, periodoOff + 1); });
+$("btnPresSug").addEventListener("click", function () {
+  var k = claveMes(periodoOff); delete presupuestos[k]; escribir(K_PRES, presupuestos); pintarDinero(); toast("Presupuesto sugerido con tus gastos del mes anterior");
+});
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-pres]"); if (!b) return;
+  var c = b.dataset.pres, pr = presupuestoDe(periodoOff);
+  var v = prompt("Tope mensual para " + c + " (pesos). Deja vacío para quitarlo:", pr.cats[c] || "");
+  if (v === null) return;
+  var k = claveMes(periodoOff); presupuestos[k] = { cats: Object.assign({}, pr.cats), sugerido: false };
+  var n = Number(String(v).replace(/[$,\s]/g, ""));
+  if (!v.trim() || !n) delete presupuestos[k].cats[c]; else presupuestos[k].cats[c] = n;
+  escribir(K_PRES, presupuestos); pintarDinero();
+});
 function pintarTodo() {
   var hoy = totales("dia"), mes = totales("mes");
   $("kGastoHoy").textContent = dinero(hoy.gastos);
@@ -1079,8 +1331,33 @@ function pintarTodo() {
 
 /* Navegación */
 var TITULOS = { hoy: "Hoy", dinero: "Dinero", ideas: "Ideas", notas: "Notas", recordatorios: "Recordatorios" };
-function abrirPanel(v) { document.body.classList.add("panel"); ir(v || "hoy"); }
-function cerrarPanel() { document.body.classList.remove("panel"); }
+function abrirPanel(v) { if (!document.body.classList.contains("panel")) empujarHistoria("panel"); document.body.classList.add("panel"); ir(v || "hoy"); guardarEstadoUI(); }
+function cerrarPanel() { document.body.classList.remove("panel"); guardarEstadoUI(); }
+/* Atrás: cierra lo que esté encima (ficha, ajustes, teclado, panel) en vez de salir de la app */
+function empujarHistoria(que) { try { history.pushState({ orb: que }, ""); } catch (e) {} }
+function cerrarLoDeArriba() {
+  var capa = Array.prototype.filter.call(document.querySelectorAll(".capa.abierta"), function () { return true; }).pop();
+  if (capa) { capa.classList.remove("abierta"); return true; }
+  if (document.body.classList.contains("escribiendo")) { cerrarTeclado(); return true; }
+  if (document.body.classList.contains("panel")) { cerrarPanel(); return true; }
+  return false;
+}
+window.addEventListener("popstate", function () {
+  if ($("candado").classList.contains("abierto")) { empujarHistoria("candado"); return; }
+  cerrarLoDeArriba();
+});
+try { history.replaceState({ orb: "base" }, ""); } catch (e) {}
+/* Recordar dónde estabas si Android cierra la app en segundo plano */
+var K_UI = "chelsea4_ui";
+function guardarEstadoUI() {
+  var v = document.querySelector(".vista.activa");
+  escribir(K_UI, { t: Date.now(), panel: document.body.classList.contains("panel"), vista: v ? v.id.replace("v-", "") : "hoy", per: periodoActual, off: periodoOff });
+}
+function restaurarEstadoUI() {
+  var u = leer(K_UI, null); if (!u || Date.now() - u.t > 30 * 60000) return;
+  periodoActual = u.per || "mes"; periodoOff = u.off || 0;
+  if (u.panel) abrirPanel(u.vista || "hoy");
+}
 function irSuave(v) { if (document.body.classList.contains("panel") && v !== "inicio") ir(v); }
 function ir(v) {
   if (v === "inicio") { cerrarPanel(); return; }
@@ -1089,19 +1366,32 @@ function ir(v) {
   $("tituloVista").textContent = TITULOS[v];
 }
 document.addEventListener("click", function (e) {
-  var b = e.target.closest("[data-ir]"); if (b) { ir(b.dataset.ir); return; }
+  var b = e.target.closest("[data-ir]"); if (b) { ir(b.dataset.ir); guardarEstadoUI(); return; }
   var x = e.target.closest("[data-borrar]"); if (x) { var d = buscar(x.dataset.borrar); if (d && confirm("¿Borrar «" + d.texto + "»?")) { borrar(d.id); toast("Borrado"); } return; }
   var c = e.target.closest("[data-check]"); if (c) { var dc = buscar(c.dataset.check); if (dc) cambiarEstado(dc.id, dc.estado === "hecho" ? "pendiente" : "hecho"); return; }
   var a = e.target.closest("[data-archivar]"); if (a) { var da = buscar(a.dataset.archivar); if (da) cambiarEstado(da.id, da.estado === "archivada" ? "viva" : "archivada"); return; }
   var mvi = e.target.closest(".item[data-id]"); if (mvi && !e.target.closest("button")) { var dm = buscar(mvi.dataset.id); if (dm && (dm.tipo === "gasto" || dm.tipo === "ingreso")) { abrirFicha(dm); return; } }
   var it = e.target.closest(".item"); if (it) { document.querySelectorAll(".item.abierto").forEach(function (o) { if (o !== it) o.classList.remove("abierto"); }); it.classList.toggle("abierto"); }
-  if (e.target.closest("[data-cerrar]") || e.target.classList.contains("capa")) document.querySelectorAll(".capa").forEach(function (c2) { c2.classList.remove("abierta"); });
+  if (e.target.closest("[data-cerrar]") || e.target.classList.contains("capa")) { if (document.querySelector(".capa.abierta")) { try { history.back(); } catch (x) { document.querySelectorAll(".capa").forEach(function (c2) { c2.classList.remove("abierta"); }); } } }
 });
-document.querySelectorAll("#periodos button").forEach(function (b) { b.addEventListener("click", function () { elegirPeriodo(b.dataset.p); }); });
-$("entrada").addEventListener("submit", function (e) { e.preventDefault(); var t = $("texto").value; $("texto").value = ""; $("texto").blur(); atender(t); });
+document.querySelectorAll("#periodos button").forEach(function (b) { b.addEventListener("click", function () { elegirPeriodo(b.dataset.p, 0); }); });
+$("entrada").addEventListener("submit", function (e) { e.preventDefault(); var t = $("texto").value; $("texto").value = ""; $("texto").blur(); modoPrivado = true; atender(t); modoPrivado = false; toast("Listo"); });
 
 /* Botón dorado: tocar = hablar una vez. En manos libres = pausa/reanuda. */
+var modoPrivado = false;
+function abrirTeclado() {
+  document.body.classList.add("escribiendo"); empujarHistoria("teclado");
+  try { speechSynthesis.cancel(); } catch (e) {} if (escuchando) detenerEscucha();
+  setTimeout(function () { $("textoOrbe").focus(); }, 60);
+}
+function cerrarTeclado() { document.body.classList.remove("escribiendo"); $("textoOrbe").blur(); }
+$("btnTeclado").addEventListener("click", function (e) { e.stopPropagation(); abrirTeclado(); });
+$("entradaOrbe").addEventListener("submit", function (e) {
+  e.preventDefault(); var t = $("textoOrbe").value.trim(); if (!t) return;
+  $("textoOrbe").value = ""; modoPrivado = true; atender(t); modoPrivado = false;
+});
 function hablarToque() {
+  if (document.body.classList.contains("escribiendo")) { try { history.back(); } catch (x) { cerrarTeclado(); } return; }
   try { speechSynthesis.cancel(); } catch (e) {} hablando = false;
   if (ajustes.manos && !esIOS) { if (escuchando) { ajustes.manos = false; escribir(K.ajustes, ajustes); detenerEscucha(); estado("dormido"); pintarAjustes(); toast("Manos libres en pausa"); } else iniciarEscucha(); return; }
   if (escuchando) { detenerEscucha(); return; }
@@ -1109,7 +1399,7 @@ function hablarToque() {
 }
 $("mic").addEventListener("click", hablarToque);
 $("asa").addEventListener("click", function (e) { e.stopPropagation(); abrirPanel("hoy"); });
-$("btnCerrarPanel").addEventListener("click", cerrarPanel);
+$("btnCerrarPanel").addEventListener("click", function () { try { history.back(); } catch (e) { cerrarPanel(); } });
 /* Gestos sobre el orbe: tocar = hablar · deslizar arriba = tus números */
 (function () {
   var y0 = null, x0 = 0, t0 = 0, orbe = $("orbe");
@@ -1121,12 +1411,12 @@ $("btnCerrarPanel").addEventListener("click", cerrarPanel);
   });
   var py = null;
   $("app").addEventListener("touchstart", function (e) { var v = document.querySelector(".vista.activa"); py = v && v.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
-  $("app").addEventListener("touchend", function (e) { if (py !== null && e.changedTouches[0].clientY - py > 90) cerrarPanel(); py = null; }, { passive: true });
+  $("app").addEventListener("touchend", function (e) { if (py !== null && e.changedTouches[0].clientY - py > 90) { try { history.back(); } catch (x) { cerrarPanel(); } } py = null; }, { passive: true });
 })();
 
 /* Ficha de edición */
 var fichaId = null, fichaCat = "", fichaEmo = "";
-var CATS_ING = ["Trabajo", "Ventas y proyectos", "Regalo", "Otros ingresos"];
+var CATS_ING = ["Trabajo", "Ventas y proyectos", "Préstamos", "Regalo", "Otros ingresos"];
 var EMOS = ["Necesidad", "Antojo", "Gusto", "Impulso", "Estrés", "Celebración", "Convivir", "Cariño", "Crecer", "Trabajo"];
 function chips(id, lista, actual, alElegir) {
   var el = $(id); el.innerHTML = "";
@@ -1139,7 +1429,7 @@ function abrirFicha(d) {
   $("edTexto").value = d.texto; $("edMonto").value = d.monto || ""; $("edMotivo").value = d.motivo || "";
   chips("edCats", d.tipo === "gasto" ? CATEGORIAS.map(function (c) { return c[0]; }).concat(["Otros"]) : CATS_ING, fichaCat, function (x) { fichaCat = x; });
   chips("edEmos", EMOS, fichaEmo, function (x) { fichaEmo = x; });
-  $("capaEditar").classList.add("abierta");
+  $("capaEditar").classList.add("abierta"); empujarHistoria("ficha");
 }
 $("edGuardar").addEventListener("click", function () {
   var d = buscar(fichaId); if (!d) return;
@@ -1164,7 +1454,7 @@ function pintarAjustes() {
   $("swFormas").classList.toggle("on", ajustes.formas !== false);
   $("swManos").classList.toggle("on", !!ajustes.manos); $("swVoz").classList.toggle("on", !!ajustes.voz); $("swCandado").classList.toggle("on", !!ajustes.candado); pintarMic();
 }
-$("btnAjustes").addEventListener("click", function () { pintarAjustes(); pintarSync(); $("capaAjustes").classList.add("abierta"); });
+$("btnAjustes").addEventListener("click", function () { pintarAjustes(); pintarSync(); $("capaAjustes").classList.add("abierta"); empujarHistoria("ajustes"); });
 $("swManos").addEventListener("click", function () {
   ajustes.manos = !ajustes.manos; escribir(K.ajustes, ajustes); pintarAjustes();
   if (ajustes.manos) { if (esIOS) toast("En iPhone, Safari no deja escuchar siempre: toca el orbe para hablar"); modoToque = false; iniciarEscucha(); } else { detenerEscucha(); estado("dormido"); }
@@ -1199,7 +1489,7 @@ function usarBio() {
 }
 function abrirConBio() {
   usarBio().then(function () {
-    $("candado").classList.remove("abierto"); arrancar();
+    $("candado").classList.remove("abierto"); escribir(K_DESBLOQ, Date.now()); arrancar();
   }).catch(function () { $("candadoTexto").textContent = "Escribe tu clave"; });
 }
 $("btnBio").addEventListener("click", abrirConBio);
@@ -1252,7 +1542,7 @@ function teclear(k) {
     return;
   }
   sha(p).then(function (h) {
-    if (h === leer(K.hash, "")) { $("candado").classList.remove("abierto"); try { localStorage.setItem(K.clave, p); } catch (e) {} arrancar(); }
+    if (h === leer(K.hash, "")) { $("candado").classList.remove("abierto"); try { localStorage.setItem(K.clave, p); } catch (e) {} escribir(K_DESBLOQ, Date.now()); arrancar(); }
     else malPin("Clave incorrecta");
   });
 }
@@ -1422,6 +1712,8 @@ function teclear(k) {
 var arrancado = false;
 function arrancar() {
   if (arrancado) return; arrancado = true;
+  escribir(K_DESBLOQ, Date.now());
+  restaurarEstadoUI();
   pintarTodo(); pintarAjustes(); pintarNombre(); estado(ajustes.manos && !esIOS ? "atento" : "dormido");
   var h = new Date().getHours();
   $("burbuja").innerHTML = (h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + ", César.<small>" + (esIOS ? "Toca el orbe y cuéntame qué pasó hoy." : ajustes.manos ? "Di «" + NOMBRE() + "» y te escucho." : "Toca el orbe para hablar. Desliza hacia arriba para ver tus números.") + "</small>";
@@ -1430,9 +1722,26 @@ function arrancar() {
   if (ajustes.manos && !esIOS) setTimeout(iniciarEscucha, 600);
 }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("orb-sw.js").catch(function () {});
+var K_DESBLOQ = "chelsea4_desbloqueo";
+function recienDesbloqueado() { return Date.now() - (leer(K_DESBLOQ, 0) || 0) < 10 * 60000; }   // 10 minutos de gracia
 if (!leer(K.hash, "")) abrirCandado("nueva");
-else if (ajustes.candado) abrirCandado("abrir");
+else if (ajustes.candado && !recienDesbloqueado()) abrirCandado("abrir");
 else arrancar();
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    if (arrancado) escribir(K_DESBLOQ, Date.now());
+    guardarEstadoUI();
+    try { speechSynthesis.cancel(); } catch (e) {} hablando = false;
+    if (escuchando) { try { rec && rec.abort(); } catch (e) {} escuchando = false; pintarMic(); }
+    buffer = ""; clearTimeout(timerBuf);
+  } else if (arrancado) {
+    if (ajustes.candado && !recienDesbloqueado()) { abrirCandado("abrir"); return; }
+    estado(ajustes.manos && !esIOS ? "atento" : "dormido");
+    if (ajustes.manos && !esIOS) setTimeout(iniciarEscucha, 500);
+    pintarTodo();
+  }
+});
+window.addEventListener("pagehide", function () { if (arrancado) escribir(K_DESBLOQ, Date.now()); guardarEstadoUI(); });
 // Primera vez: al crear la clave, arranca
 var obs = new MutationObserver(function () { if (!$("candado").classList.contains("abierto") && leer(K.hash, "")) arrancar(); });
 obs.observe($("candado"), { attributes: true, attributeFilter: ["class"] });
